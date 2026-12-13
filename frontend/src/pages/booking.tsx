@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
-import { listEventTypes, listSlots } from "@/api";
-import type { EventType } from "@/api";
+import { createBooking, listEventTypes, listSlots } from "@/api";
+import type { Booking, CreateBookingRequest, EventType } from "@/api";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface SlotDay {
   day: string;
@@ -45,6 +47,11 @@ function dayLabel(day: string): string {
   return `${date} ${monthName}, ${weekday}`;
 }
 
+// «2026-12-14T10:00:00+03:00» -> «14 декабря, понедельник, 10:00».
+function slotLabel(slot: string): string {
+  return `${dayLabel(slot.slice(0, 10))}, ${slot.slice(11, 16)}`;
+}
+
 function groupSlotsByDay(slots: string[]): SlotDay[] {
   const groups = new Map<string, string[]>();
   for (const slot of slots) {
@@ -68,6 +75,10 @@ export function BookingPage() {
   const [selectedTypeId, setSelectedTypeId] = useState<string | null>(null);
   const [slots, setSlots] = useState<string[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [guestName, setGuestName] = useState("");
+  const [comment, setComment] = useState("");
+  const [bookingError, setBookingError] = useState("");
+  const [confirmation, setConfirmation] = useState<Booking | null>(null);
 
   useEffect(() => {
     listEventTypes().then((result) => {
@@ -78,12 +89,48 @@ export function BookingPage() {
   }, []);
 
   const selectedType = types.find((type) => type.id === selectedTypeId) ?? null;
+  const confirmedTypeName =
+    confirmation === null
+      ? ""
+      : (types.find((type) => type.id === confirmation.eventTypeId)?.name ??
+        confirmation.eventTypeId);
 
   async function handleSelectType(type: EventType) {
     setSelectedTypeId(type.id);
     setSelectedSlot(null);
+    setBookingError("");
     const result = await listSlots({ path: { id: type.id } });
     setSlots(result.data ?? []);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedType === null || selectedSlot === null) {
+      return;
+    }
+    const body: CreateBookingRequest = {
+      eventTypeId: selectedType.id,
+      startAt: selectedSlot,
+      guestName,
+    };
+    if (comment !== "") {
+      body.comment = comment;
+    }
+    const result = await createBooking({ body });
+
+    const created = result.data;
+    if (created) {
+      setConfirmation(created);
+      setSelectedSlot(null);
+      setGuestName("");
+      setComment("");
+      setBookingError("");
+      // Забронированный слот исчезает из календаря: рефетчим слоты.
+      const slotsResult = await listSlots({ path: { id: selectedType.id } });
+      setSlots(slotsResult.data ?? []);
+      return;
+    }
+    setBookingError(result.error?.message ?? "Не удалось создать бронирование.");
   }
 
   return (
@@ -132,7 +179,10 @@ export function BookingPage() {
                           type="button"
                           variant={selectedSlot === slot ? "default" : "outline"}
                           aria-pressed={selectedSlot === slot}
-                          onClick={() => setSelectedSlot(slot)}
+                          onClick={() => {
+                            setSelectedSlot(slot);
+                            setBookingError("");
+                          }}
                         >
                           {slot.slice(11, 16)}
                         </Button>
@@ -143,6 +193,64 @@ export function BookingPage() {
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {selectedSlot !== null && (
+        <section className="flex flex-col gap-4">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">
+            Бронирование звонка
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {`Выбранный слот: ${slotLabel(selectedSlot)} (московское время).`}
+          </p>
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            <div className="grid gap-2">
+              <Label htmlFor="guest-name">Имя</Label>
+              <Input
+                id="guest-name"
+                value={guestName}
+                maxLength={100}
+                onChange={(event) => setGuestName(event.target.value)}
+                required
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="guest-comment">Комментарий (необязательно)</Label>
+              <Input
+                id="guest-comment"
+                value={comment}
+                maxLength={500}
+                onChange={(event) => setComment(event.target.value)}
+              />
+            </div>
+            {bookingError !== "" && (
+              <p className="text-sm text-destructive" role="alert">
+                {bookingError}
+              </p>
+            )}
+            <Button type="submit">Записаться</Button>
+          </form>
+        </section>
+      )}
+
+      {confirmation !== null && (
+        <section className="flex flex-col gap-3 rounded-lg border p-4">
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">
+            Бронирование подтверждено
+          </h2>
+          <p>{`Вы записаны на «${confirmedTypeName}» — ${slotLabel(confirmation.startAt)} (московское время).`}</p>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setConfirmation(null);
+              }}
+            >
+              Записаться ещё раз
+            </Button>
+          </div>
         </section>
       )}
 

@@ -2,13 +2,14 @@ import { MemoryRouter } from "react-router";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { listEventTypes, listSlots } from "@/api";
+import { createBooking, listEventTypes, listSlots } from "@/api";
 import App from "@/App";
-import type { EventType } from "@/api";
+import type { Booking, EventType } from "@/api";
 
 vi.mock("@/api", () => ({
   listEventTypes: vi.fn(),
   listSlots: vi.fn(),
+  createBooking: vi.fn(),
 }));
 
 const introCall: EventType = {
@@ -18,9 +19,21 @@ const introCall: EventType = {
   durationMinutes: 30,
 };
 
+const slotTen = "2026-12-14T10:00:00+03:00";
+const slotTenThirty = "2026-12-14T10:30:00+03:00";
+
+const createdBooking: Booking = {
+  id: "6f9d8b52-7b1a-4c2e-9f3d-1a2b3c4d5e6f",
+  eventTypeId: "intro-call",
+  startAt: slotTen,
+  endAt: slotTenThirty,
+  guestName: "Роман",
+};
+
 beforeEach(() => {
   vi.mocked(listEventTypes).mockReset();
   vi.mocked(listSlots).mockReset();
+  vi.mocked(createBooking).mockReset();
 });
 
 function renderAppAt(path: string) {
@@ -29,6 +42,13 @@ function renderAppAt(path: string) {
       <App />
     </MemoryRouter>,
   );
+}
+
+/** Выбирает тип и слот, открывая форму бронирования. */
+async function selectSlot() {
+  fireEvent.click(await screen.findByRole("button", { name: /Знакомство/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "10:00" }));
+  await screen.findByRole("heading", { name: "Бронирование звонка" });
 }
 
 describe("страница записи", () => {
@@ -95,6 +115,101 @@ describe("страница записи", () => {
     expect(screen.getByRole("button", { name: "10:30" }).getAttribute("aria-pressed")).toBe(
       "false",
     );
+  });
+
+  it("показывает форму бронирования после выбора слота", async () => {
+    vi.mocked(listEventTypes).mockResolvedValue({ data: [introCall], error: undefined });
+    vi.mocked(listSlots).mockResolvedValue({
+      data: [slotTen, slotTenThirty],
+      error: undefined,
+    });
+    renderAppAt("/booking");
+
+    await selectSlot();
+
+    expect(
+      screen.getByText("Выбранный слот: 14 декабря, понедельник, 10:00 (московское время)."),
+    ).toBeTruthy();
+    expect(screen.getByLabelText(/^имя$/i)).toBeTruthy();
+    expect(screen.getByLabelText(/комментарий/i)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Записаться" })).toBeTruthy();
+  });
+
+  it("подтверждает бронирование и убирает забронированный слот из календаря", async () => {
+    vi.mocked(listEventTypes).mockResolvedValue({ data: [introCall], error: undefined });
+    vi.mocked(listSlots)
+      .mockResolvedValueOnce({ data: [slotTen, slotTenThirty], error: undefined })
+      .mockResolvedValueOnce({ data: [slotTenThirty], error: undefined });
+    vi.mocked(createBooking).mockResolvedValue({ data: createdBooking, error: undefined });
+    renderAppAt("/booking");
+
+    await selectSlot();
+    fireEvent.change(screen.getByLabelText(/^имя$/i), { target: { value: "Роман" } });
+    fireEvent.click(screen.getByRole("button", { name: "Записаться" }));
+
+    expect(vi.mocked(createBooking)).toHaveBeenCalledWith({
+      body: { eventTypeId: "intro-call", startAt: slotTen, guestName: "Роман" },
+    });
+    expect(await screen.findByRole("heading", { name: "Бронирование подтверждено" })).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Вы записаны на «Знакомство» — 14 декабря, понедельник, 10:00 (московское время).",
+      ),
+    ).toBeTruthy();
+
+    // Забронированный слот исчез из календаря после рефетча.
+    expect(vi.mocked(listSlots)).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
+    expect(screen.getByRole("button", { name: "10:30" })).toBeTruthy();
+  });
+
+  it("показывает сообщение конфликта, когда время уже занято", async () => {
+    vi.mocked(listEventTypes).mockResolvedValue({ data: [introCall], error: undefined });
+    vi.mocked(listSlots).mockResolvedValue({
+      data: [slotTen, slotTenThirty],
+      error: undefined,
+    });
+    vi.mocked(createBooking).mockResolvedValue({
+      data: undefined,
+      error: { message: "Это время уже занято. Выберите другой слот." },
+    });
+    renderAppAt("/booking");
+
+    await selectSlot();
+    fireEvent.change(screen.getByLabelText(/^имя$/i), { target: { value: "Роман" } });
+    fireEvent.click(screen.getByRole("button", { name: "Записаться" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("Это время уже занято. Выберите другой слот.");
+    // Форма осталась: гость может выбрать другой слот и повторить попытку.
+    expect(screen.getByLabelText(/^имя$/i)).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Бронирование подтверждено" })).toBeNull();
+  });
+
+  it("передаёт комментарий вместе с бронью", async () => {
+    vi.mocked(listEventTypes).mockResolvedValue({ data: [introCall], error: undefined });
+    vi.mocked(listSlots).mockResolvedValue({
+      data: [slotTen, slotTenThirty],
+      error: undefined,
+    });
+    vi.mocked(createBooking).mockResolvedValue({ data: createdBooking, error: undefined });
+    renderAppAt("/booking");
+
+    await selectSlot();
+    fireEvent.change(screen.getByLabelText(/^имя$/i), { target: { value: "Роман" } });
+    fireEvent.change(screen.getByLabelText(/комментарий/i), {
+      target: { value: "Позвоните, пожалуйста, потише" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Записаться" }));
+
+    expect(vi.mocked(createBooking)).toHaveBeenCalledWith({
+      body: {
+        eventTypeId: "intro-call",
+        startAt: slotTen,
+        guestName: "Роман",
+        comment: "Позвоните, пожалуйста, потише",
+      },
+    });
   });
 
   async function daySection(label: string): Promise<HTMLElement> {
