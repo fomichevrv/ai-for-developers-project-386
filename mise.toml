@@ -52,8 +52,8 @@ description = "Type-check backend and frontend"
 run = ["pnpm --dir backend run typecheck", "pnpm --dir frontend run typecheck"]
 
 [tasks.test]
-description = "Run backend tests (Vitest)"
-run = "pnpm --dir backend run test"
+description = "Run backend and frontend tests (Vitest)"
+run = ["pnpm --dir backend run test", "pnpm --dir frontend run test"]
 
 [tasks.build]
 description = "Build the frontend production bundle (Vite)"

@@ -11,7 +11,7 @@
 - `mise run check` — все проверки: линтер, форматирование, типы, тесты, сборка фронтенда. Единая команда для локального прогона и CI
 - `mise run lint` / `mise run fix` — проверить / исправить (hk: oxlint + oxfmt)
 - `mise run typecheck` — проверка типов backend и frontend
-- `mise run test` — тесты backend (Vitest)
+- `mise run test` — тесты backend и frontend (Vitest)
 - `mise run openapi` — регенерация `contract/openapi.yaml` из TypeSpec и SDK фронтенда
 
 ## Устройство проекта
