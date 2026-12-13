@@ -18,6 +18,14 @@ export default defineConfig({
       "/api": "http://localhost:3000",
     },
   },
+  // `vite preview` serves the built bundle for the browser e2e run
+  // (playwright.config.ts). The /api proxy is inherited from `server.proxy`,
+  // so the production build talks to the backend exactly like the dev
+  // server does; only the port is pinned here.
+  preview: {
+    port: 4173,
+    strictPort: true,
+  },
   test: {
     environment: "happy-dom",
     setupFiles: ["./tests/setup.ts"],
