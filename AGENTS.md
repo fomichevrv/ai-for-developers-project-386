@@ -8,12 +8,13 @@
 
 - `mise run install` — установить зависимости (pnpm workspaces)
 - `mise run dev` — поднять backend и frontend как daemons; управление: `mise daemons ls`, `mise daemons logs <имя>`, `mise daemons stop`
-- `mise run check` — все проверки: линтер, форматирование, типы, тесты, сборка фронтенда. Единая команда для локального прогона и CI
+- `mise run check` — все проверки: линтер, форматирование, типы, дрейф генерации, тесты, браузерный e2e, сборка фронтенда. Единая команда для локального прогона и CI
 - `mise run lint` / `mise run fix` — проверить / исправить (hk: oxlint + oxfmt)
 - `mise run typecheck` — проверка типов backend, frontend и e2e
 - `mise run test` — тесты backend и frontend (Vitest)
-- `mise run e2e` — браузерный сквозной сценарий (Playwright: реальный backend и собранный фронтенд); запускается отдельно, не входит в `check` и `test`
+- `mise run e2e` — браузерный сквозной сценарий (Playwright: реальный backend и собранный фронтенд); входит в `check`, запускается и отдельно; быстрые проверки (`mise run test`) его не содержат
 - `mise run openapi` — регенерация `contract/openapi.yaml` из TypeSpec и SDK фронтенда
+- `mise run openapi-drift` — регенерация и проверка, что закоммиченные артефакты (`contract/openapi.yaml`, `frontend/src/api`) не устарели; входит в `check`
 
 ## Устройство проекта
 
@@ -30,7 +31,7 @@
 ## Прочее
 
 - Сгенерированные файлы (`contract/openapi.yaml`, `frontend/src/api/`) коммитятся, но не правятся руками — только регенерацией.
-- Порты: backend 3000, frontend 5173 (прокси `/api` настроен в Vite).
+- Порты: dev — backend 3000, frontend 5173; e2e — backend 3210, frontend 4173 (цель прокси `/api` задаётся переменной `BACKEND_PORT`, по умолчанию 3000).
 
 ## Agent skills
 
