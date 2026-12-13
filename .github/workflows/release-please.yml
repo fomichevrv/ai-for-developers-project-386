@@ -1,0 +1,26 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          # GITHUB_TOKEN хватает, чтобы открыть релизный PR и опубликовать релиз,
+          # но события от него не запускают другие workflows: на релизном PR
+          # проверки ci.yml сами не появятся. Чтобы CI-статусы приходили и на
+          # релизные PR, владелец может создать PAT, дать ему права contents и
+          # pull-requests и заменить строку ниже на token: ${{ secrets.RELEASE_PLEASE_TOKEN }}.
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

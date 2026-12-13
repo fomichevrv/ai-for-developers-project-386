@@ -1,0 +1,39 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// Shared steps: run by `hk check`, `hk fix` and the pre-commit hook.
+steps {
+  ["oxlint"] = (Builtins.ox_lint) {
+    // Generated code is excluded from linting and formatting.
+    exclude = List("**/frontend/src/api/**")
+  }
+  ["oxfmt"] = (Builtins.oxfmt) {
+    exclude = List(
+      // Generated or foreign files must keep their own formatting.
+      ".github/**",
+      ".agents/**",
+      "**/frontend/src/api/**",
+      "**/contract/openapi.yaml",
+      "**/pnpm-lock.yaml"
+    )
+  }
+  ["trailing-whitespace"] = (Builtins.trailing_whitespace) {
+    // Vendored skills keep their own formatting.
+    exclude = List(".agents/**")
+  }
+  ["newlines"] = (Builtins.newlines) {
+    // Vendored skills keep their own formatting.
+    exclude = List(".agents/**")
+  }
+}
+
+// Commit messages follow Conventional Commits (feat:, fix:, chore:, ...).
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] = new Step {
+        check = "pnpm exec commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+}
