@@ -20,4 +20,15 @@ jobs:
           path: ~/.local/share/pnpm/store
           key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: mise run install
+      # The browser e2e inside `mise run check` needs Chromium with its
+      # system libraries. The runner has passwordless sudo, which
+      # `playwright install --with-deps` uses by itself; locally the
+      # browsers are already installed, so nothing like this runs there.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Chromium with system dependencies
+        run: pnpm exec playwright install --with-deps chromium
       - run: mise run check
