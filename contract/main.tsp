@@ -90,6 +90,14 @@ model BookingCreated {
   body: Booking;
 }
 
+model Meeting {
+  eventTypeId: string;
+  eventTypeName: string;
+  startAt: utcDateTime;
+  guestName: string;
+  comment?: string;
+}
+
 @route("/api")
 interface Api {
   @operationId("health")
@@ -118,4 +126,10 @@ interface Api {
   @route("/bookings")
   @post
   createBooking(@body body: CreateBookingRequest): BookingCreated | BadRequestError | NotFoundError | ConflictError;
+
+  // GET /api/meetings -> 200 Meeting[]
+  @operationId("listMeetings")
+  @route("/meetings")
+  @get
+  listMeetings(): Meeting[];
 }

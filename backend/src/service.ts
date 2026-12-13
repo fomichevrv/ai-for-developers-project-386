@@ -38,6 +38,15 @@ interface BookingResponse {
   comment?: string;
 }
 
+/** Upcoming meeting: a booking of any event type, with the type resolved by id. */
+interface MeetingResponse {
+  eventTypeId: string;
+  eventTypeName: string;
+  startAt: string;
+  guestName: string;
+  comment?: string;
+}
+
 /**
  * Stored booking: epoch interval plus guest data. The booking id is
  * system-generated; the createBooking operation fills the store over
@@ -138,5 +147,31 @@ export class Service {
       booking.comment = comment;
     }
     return booking;
+  }
+
+  /**
+   * Upcoming meetings: bookings of every event type whose end is strictly
+   * later than the current moment — an ongoing meeting stays in the list,
+   * a finished one drops out.
+   */
+  listMeetings(): MeetingResponse[] {
+    const now = Date.now();
+    return [...this.bookings.values()]
+      .filter((booking) => booking.endAt > now)
+      .sort((left, right) => left.startAt - right.startAt)
+      .map((booking) => {
+        // Event types are never deleted, so the lookup always succeeds;
+        // the id fallback keeps the row honest if that ever changes.
+        const meeting: MeetingResponse = {
+          eventTypeId: booking.eventTypeId,
+          eventTypeName: this.eventTypes.get(booking.eventTypeId)?.name ?? booking.eventTypeId,
+          startAt: formatMoscowIso(booking.startAt),
+          guestName: booking.guestName,
+        };
+        if (booking.comment !== undefined) {
+          meeting.comment = booking.comment;
+        }
+        return meeting;
+      });
   }
 }

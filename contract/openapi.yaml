@@ -115,6 +115,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
+  /api/meetings:
+    get:
+      operationId: listMeetings
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Meeting'
 components:
   schemas:
     Booking:
@@ -199,6 +212,25 @@ components:
           type: string
           enum:
             - ok
+    Meeting:
+      type: object
+      required:
+        - eventTypeId
+        - eventTypeName
+        - startAt
+        - guestName
+      properties:
+        eventTypeId:
+          type: string
+        eventTypeName:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        guestName:
+          type: string
+        comment:
+          type: string
     slot-start:
       type: string
       format: date-time
