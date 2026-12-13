@@ -48,8 +48,12 @@ description = "Apply available lint and formatting fixes (hk)"
 run = "hk fix"
 
 [tasks.typecheck]
-description = "Type-check backend and frontend"
-run = ["pnpm --dir backend run typecheck", "pnpm --dir frontend run typecheck"]
+description = "Type-check backend, frontend and e2e"
+run = [
+  "pnpm --dir backend run typecheck",
+  "pnpm --dir frontend run typecheck",
+  "pnpm run typecheck:e2e",
+]
 
 [tasks.test]
 description = "Run backend and frontend tests (Vitest)"
@@ -62,3 +66,9 @@ run = "pnpm --dir frontend run build"
 [tasks.check]
 description = "Run every check: lint, formatting, types, tests, frontend build"
 depends = ["lint", "typecheck", "test", "build"]
+
+# Browser e2e is intentionally NOT part of `check`: the fast loop stays fast.
+[tasks.e2e]
+description = "Build the frontend and run browser e2e tests (Playwright: real backend + built frontend)"
+depends = ["build"]
+run = ["pnpm exec playwright install chromium", "pnpm exec playwright test"]
