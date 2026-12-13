@@ -14,7 +14,8 @@ steps {
       ".agents/**",
       "**/frontend/src/api/**",
       "**/contract/openapi.yaml",
-      "**/pnpm-lock.yaml"
+      "**/pnpm-lock.yaml",
+      "CHANGELOG.md"
     )
   }
   ["trailing-whitespace"] = (Builtins.trailing_whitespace) {
