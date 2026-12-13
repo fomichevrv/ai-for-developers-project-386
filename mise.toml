@@ -44,6 +44,14 @@ description = "Start backend and frontend dev servers as daemons"
 daemons = true
 run = "mise daemons ls"
 
+[tasks.docker-build]
+description = "Build the production Docker image (call-calendar)"
+run = "docker build -t call-calendar ."
+
+[tasks.docker-run]
+description = "Run the production image on http://localhost:3000"
+run = "docker run --rm -p 3000:3000 call-calendar"
+
 # `depends` tasks run in parallel, and `openapi-drift` rewrites the generated
 # artifacts, so every task that reads them waits for the regen whenever the
 # regen is part of the same run (`mise run check`). Standalone runs such as
