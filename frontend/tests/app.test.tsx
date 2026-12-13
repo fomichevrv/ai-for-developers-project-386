@@ -1,8 +1,13 @@
 import { MemoryRouter } from "react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import App from "@/App";
+
+vi.mock("@/api", () => ({
+  listEventTypes: vi.fn(async () => ({ data: [], error: undefined })),
+  listSlots: vi.fn(async () => ({ data: [], error: undefined })),
+}));
 
 function renderAppAt(path: string) {
   render(
