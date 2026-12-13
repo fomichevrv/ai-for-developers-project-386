@@ -1,10 +1,9 @@
-import { MemoryRouter } from "react-router";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createEventType, listEventTypes } from "@/api";
-import App from "@/App";
 import type { EventType } from "@/api";
+import { renderAppAt } from "./helpers";
 
 vi.mock("@/api", () => ({
   listEventTypes: vi.fn(),
@@ -30,14 +29,6 @@ beforeEach(() => {
   vi.mocked(listEventTypes).mockReset();
   vi.mocked(createEventType).mockReset();
 });
-
-function renderAppAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
 
 async function fillForm(
   values: Partial<Record<"id" | "name" | "description" | "durationMinutes", string>>,

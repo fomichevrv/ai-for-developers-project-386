@@ -1,21 +1,12 @@
-import { MemoryRouter } from "react-router";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import App from "@/App";
+import { renderAppAt } from "./helpers";
 
 vi.mock("@/api", () => ({
   listEventTypes: vi.fn(async () => ({ data: [], error: undefined })),
   listSlots: vi.fn(async () => ({ data: [], error: undefined })),
 }));
-
-function renderAppAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
 
 describe("приложение", () => {
   it("показывает главную страницу на /", () => {

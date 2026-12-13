@@ -1,10 +1,9 @@
-import { MemoryRouter } from "react-router";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createBooking, listEventTypes, listSlots } from "@/api";
-import App from "@/App";
 import type { Booking, EventType } from "@/api";
+import { renderAppAt } from "./helpers";
 
 vi.mock("@/api", () => ({
   listEventTypes: vi.fn(),
@@ -35,14 +34,6 @@ beforeEach(() => {
   vi.mocked(listSlots).mockReset();
   vi.mocked(createBooking).mockReset();
 });
-
-function renderAppAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
 
 /** Выбирает тип и слот, открывая форму бронирования. */
 async function selectSlot() {

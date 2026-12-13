@@ -1,10 +1,9 @@
-import { MemoryRouter } from "react-router";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { listMeetings } from "@/api";
-import App from "@/App";
 import type { Meeting } from "@/api";
+import { renderAppAt } from "./helpers";
 
 vi.mock("@/api", () => ({
   listMeetings: vi.fn(),
@@ -28,14 +27,6 @@ const diveMeeting: Meeting = {
 beforeEach(() => {
   vi.mocked(listMeetings).mockReset();
 });
-
-function renderAppAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
 
 describe("страница предстоящих встреч", () => {
   it("открывается по прямой ссылке /admin/meetings и показывает список встреч", async () => {
