@@ -52,7 +52,7 @@ async function selectSlot() {
 }
 
 describe("страница записи", () => {
-  it("показывает виды брони — название, описание и длительность каждого типа", async () => {
+  it("показывает типы события — название, описание и длительность каждого типа", async () => {
     vi.mocked(listEventTypes).mockResolvedValue({ data: [introCall], error: undefined });
     renderAppAt("/booking");
 
