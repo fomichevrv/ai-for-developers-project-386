@@ -30,3 +30,19 @@
 
 - Сгенерированные файлы (`contract/openapi.yaml`, `frontend/src/api/`) коммитятся, но не правятся руками — только регенерацией.
 - Порты: backend 3000, frontend 5173 (прокси `/api` настроен в Vite).
+
+## Agent skills
+
+Скиллы набора mattpocock/skills лежат в `.agents/skills/` и вызываются по имени («Запусти скилл wayfinder») или ссылкой на файл (`@.agents/skills/<name>/SKILL.md`).
+
+### Issue tracker
+
+Задачи и спецификации живут в GitHub Issues этого репозитория, работа через `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Пять канонических ролей триажа используют метки по умолчанию (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: словарь предметной области — `GLOSSARY.md` в корне репозитория, решения (ADR) — `docs/adr/`. See `docs/agents/domain.md`.
