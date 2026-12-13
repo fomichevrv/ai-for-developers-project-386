@@ -60,6 +60,18 @@ jobs:
           curl -sf "http://localhost:3000$asset"
           curl -sf http://localhost:3000/api/event-types
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/unknown)" = 404
+      # Deploys (Render) and the project checker both start the app on the
+      # PORT environment variable: prove the container honors it.
+      - name: Answer on the PORT environment variable
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name call-calendar-port -e PORT=8080 -p 8080:8080 call-calendar
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8080/api/health && break
+            sleep 1
+          done
+          curl -sf http://localhost:8080/api/health
+          docker rm -f call-calendar-port
       - name: Stop the container
         if: always()
         run: docker rm -f call-calendar || true
