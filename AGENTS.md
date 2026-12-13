@@ -24,7 +24,7 @@
 
 ## Коммиты
 
-Формат Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`. Пример: `feat: add meeting types endpoint`. Сообщение проверяет commitlint в commit-msg хуке.
+Формат Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`. Каждый коммит ссылается на реализуемый тикет: номер тикета в скобках в конце заголовка. Пример: `feat: add meeting types endpoint (#2)`. GitHub привязывает такой коммит к тикету автоматически. Сообщение проверяет commitlint в commit-msg хуке.
 
 ## Прочее
 
