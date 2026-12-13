@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.3.0...v0.4.0) (2026-12-13)
+
+
+### Features
+
+* listen on the PORT environment variable ([#26](https://github.com/fomichevrv/ai-for-developers-project-386/issues/26)) ([40e5157](https://github.com/fomichevrv/ai-for-developers-project-386/commit/40e5157252ecacaabecb45ba14d5576691495309))
+
 ## [0.3.0](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
