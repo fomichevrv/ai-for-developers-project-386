@@ -11,13 +11,20 @@ steps {
     exclude = List(
       // Generated or foreign files must keep their own formatting.
       ".github/**",
+      ".agents/**",
       "**/frontend/src/api/**",
       "**/contract/openapi.yaml",
       "**/pnpm-lock.yaml"
     )
   }
-  ["trailing-whitespace"] = Builtins.trailing_whitespace
-  ["newlines"] = Builtins.newlines
+  ["trailing-whitespace"] = (Builtins.trailing_whitespace) {
+    // Vendored skills keep their own formatting.
+    exclude = List(".agents/**")
+  }
+  ["newlines"] = (Builtins.newlines) {
+    // Vendored skills keep their own formatting.
+    exclude = List(".agents/**")
+  }
 }
 
 // Commit messages follow Conventional Commits (feat:, fix:, chore:, ...).
