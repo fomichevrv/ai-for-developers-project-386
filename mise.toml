@@ -1,0 +1,64 @@
+[settings]
+experimental = true
+
+[tools]
+node = "24.24.0"
+pnpm = "12.29.0"
+hk = "2.16.0"
+oxlint = "1.97.0"
+oxfmt = "0.82.0"
+pitchfork = "2.38.0"
+
+[env]
+BACKEND_PORT = "3000"
+
+# Development daemons: `mise daemons start` or `mise run dev`
+[daemons.backend]
+init = ["pnpm install"]
+run = "exec pnpm --dir backend dev"
+ready_port = 3000
+
+[daemons.frontend]
+init = ["pnpm install"]
+run = "exec pnpm --dir frontend dev"
+ready_port = 5173
+
+[daemon_groups]
+default = ["backend", "frontend"]
+
+[tasks.install]
+description = "Install dependencies of all workspaces"
+run = "pnpm install"
+
+[tasks.openapi]
+description = "Regenerate OpenAPI spec from TypeSpec and refresh the frontend SDK"
+run = ["pnpm --dir contract exec tsp compile .", "pnpm --dir frontend run openapi-ts"]
+
+[tasks.dev]
+description = "Start backend and frontend dev servers as daemons"
+daemons = true
+run = "mise daemons ls"
+
+[tasks.lint]
+description = "Lint and check formatting (hk: oxlint + oxfmt)"
+run = "hk check --all"
+
+[tasks.fix]
+description = "Apply available lint and formatting fixes (hk)"
+run = "hk fix"
+
+[tasks.typecheck]
+description = "Type-check backend and frontend"
+run = ["pnpm --dir backend run typecheck", "pnpm --dir frontend run typecheck"]
+
+[tasks.test]
+description = "Run backend tests (Vitest)"
+run = "pnpm --dir backend run test"
+
+[tasks.build]
+description = "Build the frontend production bundle (Vite)"
+run = "pnpm --dir frontend run build"
+
+[tasks.check]
+description = "Run every check: lint, formatting, types, tests, frontend build"
+depends = ["lint", "typecheck", "test", "build"]

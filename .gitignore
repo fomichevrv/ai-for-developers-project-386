@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+
+# mise local overrides
+.mise.local.toml
+
+# Logs and OS files
+*.log
+.DS_Store
