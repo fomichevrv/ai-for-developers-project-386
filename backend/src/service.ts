@@ -158,11 +158,11 @@ export class Service {
       .filter((booking) => booking.endAt > now)
       .sort((left, right) => left.startAt - right.startAt)
       .map((booking) => {
-        // Event types are never deleted, so the lookup always succeeds;
-        // the id fallback keeps the row honest if that ever changes.
+        // Invariant: event types are never deleted and a booking is only
+        // created for an existing type, so the lookup always succeeds.
         const meeting: MeetingResponse = {
           eventTypeId: booking.eventTypeId,
-          eventTypeName: this.eventTypes.get(booking.eventTypeId)?.name ?? booking.eventTypeId,
+          eventTypeName: this.eventTypes.get(booking.eventTypeId)!.name,
           startAt: formatMoscowIso(booking.startAt),
           guestName: booking.guestName,
         };
