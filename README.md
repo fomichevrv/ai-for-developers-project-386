@@ -55,6 +55,12 @@ docker build -t call-calendar .
 docker run --rm -p 3000:3000 call-calendar
 ```
 
+Готовый образ публикуется в GHCR при каждом пуше в main, поэтому локальная сборка необязательна:
+
+```bash
+docker run --rm -p 3000:3000 ghcr.io/fomichevrv/call-calendar
+```
+
 Те же шаги одной командой через mise: `mise run docker-build && mise run docker-run`.
 
 Контейнер запускает один Fastify-процесс: он раздаёт собранный фронтенд и отвечает на API под `/api` на порту 3000 — http://localhost:3000. Прямые ссылки на клиентские маршруты (например, `/booking`) работают через SPA-fallback.
