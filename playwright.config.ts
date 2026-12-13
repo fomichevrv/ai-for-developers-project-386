@@ -1,9 +1,11 @@
 import { defineConfig } from "@playwright/test";
 
-// Ports must stay in sync with `frontend/vite.config.ts`:
-// the backend port is the proxy target there, the frontend port is
-// the `preview` port that serves the built bundle to the browser.
-const BACKEND_PORT = 3000;
+// The backend port must stay in sync with `frontend/vite.config.ts`: its
+// /api proxy target reads the same BACKEND_PORT env variable. 3210 keeps
+// the e2e stack off the dev daemons' port 3000, so `mise run check` stays
+// green even while dev servers are running. The frontend port is the
+// `preview` port that serves the built bundle to the browser.
+const BACKEND_PORT = 3210;
 const FRONTEND_PORT = 4173;
 
 export default defineConfig({
@@ -23,7 +25,7 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "pnpm --dir frontend run preview",
+      command: `BACKEND_PORT=${BACKEND_PORT} pnpm --dir frontend run preview`,
       url: `http://localhost:${FRONTEND_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,
