@@ -6,7 +6,7 @@
  * hours and ISO formatting all use the same constant offset.
  */
 
-const MS_PER_MINUTE = 60_000;
+export const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 const MOSCOW_OFFSET_MS = 3 * 60 * MS_PER_MINUTE;
 const WORK_DAY_START_MINUTES = 9 * 60;

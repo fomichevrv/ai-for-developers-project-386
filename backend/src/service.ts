@@ -1,8 +1,6 @@
 import type { FastifyReply } from "fastify";
 
-import { formatMoscowIso, freeSlotStarts, overlapsAny } from "./slots.js";
-
-const MS_PER_MINUTE = 60_000;
+import { formatMoscowIso, freeSlotStarts, MS_PER_MINUTE, overlapsAny } from "./slots.js";
 
 /**
  * Handlers for the operations of the OpenAPI contract.
