@@ -32,7 +32,17 @@ export function dayLabel(day: string): string {
   return `${date} ${monthName}, ${weekday}`;
 }
 
+/** «2026-12-14T10:00:00+03:00» -> «2026-12-14»: the owner's calendar day. */
+export function dayOf(iso: string): string {
+  return iso.slice(0, 10);
+}
+
+/** «2026-12-14T10:00:00+03:00» -> «10:00»: the Moscow wall-clock time. */
+export function timeLabel(iso: string): string {
+  return iso.slice(11, 16);
+}
+
 /** «2026-12-14T10:00:00+03:00» -> «14 декабря, понедельник, 10:00». */
 export function dateTimeLabel(iso: string): string {
-  return `${dayLabel(iso.slice(0, 10))}, ${iso.slice(11, 16)}`;
+  return `${dayLabel(dayOf(iso))}, ${timeLabel(iso)}`;
 }

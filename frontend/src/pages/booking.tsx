@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import { createBooking, listEventTypes, listSlots } from "@/api";
 import type { Booking, CreateBookingRequest, EventType } from "@/api";
-import { dateTimeLabel, dayLabel } from "@/lib/datetime";
+import { dateTimeLabel, dayLabel, dayOf, timeLabel } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,7 @@ interface SlotDay {
 function groupSlotsByDay(slots: string[]): SlotDay[] {
   const groups = new Map<string, string[]>();
   for (const slot of slots) {
-    const day = slot.slice(0, 10);
+    const day = dayOf(slot);
     const daySlots = groups.get(day);
     if (daySlots === undefined) {
       groups.set(day, [slot]);
@@ -146,7 +146,7 @@ export function BookingPage() {
                             setBookingError("");
                           }}
                         >
-                          {slot.slice(11, 16)}
+                          {timeLabel(slot)}
                         </Button>
                       </li>
                     ))}

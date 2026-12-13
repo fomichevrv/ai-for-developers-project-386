@@ -1,5 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { timeLabel } from "../frontend/src/lib/datetime";
+
 const eventType = {
   id: "intro-call",
   name: "Знакомство",
@@ -63,7 +65,7 @@ test("guest books a call, sees the conflict, owner sees the booking", async ({
 
   // The guest books the first free slot of the calendar.
   const slot = await firstFreeSlot(request, eventType.id);
-  const slotTime = slot.slice(11, 16);
+  const slotTime = timeLabel(slot);
   await guestPage.getByRole("button", { name: slotTime, exact: true }).first().click();
   await guestPage.getByLabel("Имя", { exact: true }).fill(guestName);
   await guestPage.getByLabel("Комментарий (необязательно)").fill(guestComment);
@@ -81,7 +83,7 @@ test("guest books a call, sees the conflict, owner sees the booking", async ({
   // must show the conflict message.
   await guestPage.getByRole("button", { name: "Записаться ещё раз" }).click();
   const rivalSlot = await firstFreeSlot(request, eventType.id);
-  const rivalSlotTime = rivalSlot.slice(11, 16);
+  const rivalSlotTime = timeLabel(rivalSlot);
   await guestPage.getByRole("button", { name: rivalSlotTime, exact: true }).first().click();
   await bookSlotDirectly(request, rivalSlot);
   await guestPage.getByLabel("Имя", { exact: true }).fill(guestName);
