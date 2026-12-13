@@ -9,6 +9,8 @@ steps {
   }
   ["oxfmt"] = (Builtins.oxfmt) {
     exclude = List(
+      // Generated or foreign files must keep their own formatting.
+      ".github/**",
       "**/frontend/src/api/**",
       "**/contract/openapi.yaml",
       "**/pnpm-lock.yaml"
