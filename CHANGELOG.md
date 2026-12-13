@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### Features
+
+* add the production docker image ([#23](https://github.com/fomichevrv/ai-for-developers-project-386/issues/23)) ([9b33d88](https://github.com/fomichevrv/ai-for-developers-project-386/commit/9b33d8860a9e087a43483a3f1ce1c3b8292a9ecc))
+* serve the built frontend from the backend ([#23](https://github.com/fomichevrv/ai-for-developers-project-386/issues/23)) ([829e9a7](https://github.com/fomichevrv/ai-for-developers-project-386/commit/829e9a7bf24c8102a55f05fa429ce4633c9b97f7))
+
 ## [0.2.0](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
