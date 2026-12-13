@@ -34,13 +34,23 @@ run = "pnpm install"
 description = "Regenerate OpenAPI spec from TypeSpec and refresh the frontend SDK"
 run = ["pnpm --dir contract exec tsp compile .", "pnpm --dir frontend run openapi-ts"]
 
+[tasks.openapi-drift]
+description = "Regenerate from the contract and fail if the committed generated artifacts are out of date"
+depends = ["openapi"]
+run = 'test -z "$(git status --porcelain -- contract/openapi.yaml frontend/src/api)" || { echo "Generated artifacts drifted: contract/openapi.yaml or frontend/src/api are stale. Run mise run openapi and commit the result." >&2; exit 1; }'
+
 [tasks.dev]
 description = "Start backend and frontend dev servers as daemons"
 daemons = true
 run = "mise daemons ls"
 
+# `depends` tasks run in parallel, and `openapi-drift` rewrites the generated
+# artifacts, so every task that reads them waits for the regen whenever the
+# regen is part of the same run (`mise run check`). Standalone runs such as
+# `mise run test` do not trigger it and stay fast.
 [tasks.lint]
 description = "Lint and check formatting (hk: oxlint + oxfmt)"
+wait_for = ["openapi-drift"]
 run = "hk check --all"
 
 [tasks.fix]
@@ -49,6 +59,7 @@ run = "hk fix"
 
 [tasks.typecheck]
 description = "Type-check backend, frontend and e2e"
+wait_for = ["openapi-drift"]
 run = [
   "pnpm --dir backend run typecheck",
   "pnpm --dir frontend run typecheck",
@@ -57,18 +68,19 @@ run = [
 
 [tasks.test]
 description = "Run backend and frontend tests (Vitest)"
+wait_for = ["openapi-drift"]
 run = ["pnpm --dir backend run test", "pnpm --dir frontend run test"]
 
 [tasks.build]
 description = "Build the frontend production bundle (Vite)"
+wait_for = ["openapi-drift"]
 run = "pnpm --dir frontend run build"
 
 [tasks.check]
-description = "Run every check: lint, formatting, types, tests, frontend build"
-depends = ["lint", "typecheck", "test", "build"]
+description = "Run every check: lint, formatting, types, codegen drift, tests, browser e2e, frontend build"
+depends = ["lint", "typecheck", "openapi-drift", "test", "build", "e2e"]
 
-# Browser e2e is intentionally NOT part of `check`: the fast loop stays fast.
 [tasks.e2e]
-description = "Build the frontend and run browser e2e tests (Playwright: real backend + built frontend)"
+description = "Run browser e2e tests (Playwright: real backend + built frontend); part of `check`, or standalone for the browser loop alone"
 depends = ["build"]
 run = ["pnpm exec playwright install chromium", "pnpm exec playwright test"]
