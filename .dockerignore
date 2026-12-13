@@ -1,0 +1,21 @@
+# The build stage installs its own dependencies; none of this enters the image.
+node_modules
+**/node_modules
+
+# Build output is rebuilt inside the image.
+frontend/dist
+
+# VCS, CI and agent tooling play no part in the build.
+.git
+.github
+.agents
+docs
+
+# Test artifacts.
+test-results
+playwright-report
+e2e
+
+# Local env files and logs.
+.env
+*.log
