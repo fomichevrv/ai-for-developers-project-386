@@ -1,12 +1,12 @@
 import { Route, Routes } from "react-router";
 
 import { BookingPage } from "@/pages/booking";
-import { LandingPage } from "@/pages/landing";
+import { HomePage } from "@/pages/home";
 
 function App() {
   return (
     <Routes>
-      <Route element={<LandingPage />} path="/" />
+      <Route element={<HomePage />} path="/" />
       <Route element={<BookingPage />} path="/booking" />
     </Routes>
   );

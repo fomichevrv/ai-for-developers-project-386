@@ -18,11 +18,6 @@ describe("приложение", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Календарь звонков" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Записаться на звонок" })).toBeTruthy();
-  });
-
-  it("рассказывает на главной, как проходит запись", () => {
-    renderAppAt("/");
-
     expect(screen.getByRole("heading", { level: 2, name: "Как это работает" })).toBeTruthy();
     expect(screen.getByText("Выберите тип встречи")).toBeTruthy();
     expect(screen.getByText("Откройте календарь")).toBeTruthy();
