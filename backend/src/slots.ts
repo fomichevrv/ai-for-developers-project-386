@@ -8,6 +8,10 @@
 
 export const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+
+// Owner profile — the single one, set by these application constants:
+// timezone, working hours and the booking window. The spec provides no
+// settings interface, so nothing here is configurable at runtime.
 const MOSCOW_OFFSET_MS = 3 * 60 * MS_PER_MINUTE;
 const WORK_DAY_START_MINUTES = 9 * 60;
 const WORK_DAY_END_MINUTES = 18 * 60;
