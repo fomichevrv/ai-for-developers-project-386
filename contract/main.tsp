@@ -64,6 +64,32 @@ model EventTypeCreated {
   body: EventType;
 }
 
+model CreateBookingRequest {
+  eventTypeId: string;
+  startAt: utcDateTime;
+  @minLength(1)
+  @maxLength(100)
+  guestName: string;
+  @maxLength(500)
+  comment?: string;
+}
+
+model Booking {
+  id: string;
+  eventTypeId: string;
+  startAt: utcDateTime;
+  endAt: utcDateTime;
+  guestName: string;
+  comment?: string;
+}
+
+model BookingCreated {
+  @statusCode
+  statusCode: 201;
+  @body
+  body: Booking;
+}
+
 @route("/api")
 interface Api {
   @operationId("health")
@@ -86,4 +112,10 @@ interface Api {
   @route("/event-types/{id}/slots")
   @get
   listSlots(@path id: string): SlotStart[] | NotFoundError;
+
+  // POST /api/bookings -> 201 | 400 | 404 | 409
+  @operationId("createBooking")
+  @route("/bookings")
+  @post
+  createBooking(@body body: CreateBookingRequest): BookingCreated | BadRequestError | NotFoundError | ConflictError;
 }

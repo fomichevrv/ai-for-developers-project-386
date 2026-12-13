@@ -12,6 +12,10 @@ const fieldLabels: Record<string, string> = {
   name: "название",
   description: "описание",
   durationMinutes: "длительность",
+  eventTypeId: "тип события",
+  startAt: "время начала",
+  guestName: "имя",
+  comment: "комментарий",
 };
 
 function fieldName(error: FastifySchemaValidationError): string {
@@ -46,6 +50,15 @@ export function validationErrorMessage(error: FastifySchemaValidationError): str
     )
   ) {
     return "Длительность должна быть целым числом минут от 5 до 120.";
+  }
+  if (field === "guestName" && (error.keyword === "minLength" || error.keyword === "maxLength")) {
+    return "Имя должно содержать от 1 до 100 символов.";
+  }
+  if (field === "comment" && error.keyword === "maxLength") {
+    return "Комментарий должен содержать до 500 символов.";
+  }
+  if (field === "startAt" && ["format", "type"].includes(error.keyword)) {
+    return "Время начала должно быть датой и временем в формате ISO 8601.";
   }
   if (error.keyword === "required") {
     return `Заполните поле «${label}».`;

@@ -20,6 +20,15 @@ export interface BusyInterval {
   endAt: number;
 }
 
+/**
+ * True when the half-open interval [startAt, endAt) intersects any busy
+ * interval. Touching ends is not an intersection: a booking may start
+ * exactly when another one ends.
+ */
+export function overlapsAny(startAt: number, endAt: number, busy: BusyInterval[]): boolean {
+  return busy.some((interval) => interval.startAt < endAt && startAt < interval.endAt);
+}
+
 /** Start of the Moscow calendar day that contains `epoch`. */
 function moscowDayStart(epoch: number): number {
   return Math.floor((epoch + MOSCOW_OFFSET_MS) / MS_PER_DAY) * MS_PER_DAY - MOSCOW_OFFSET_MS;
@@ -51,10 +60,7 @@ export function freeSlotStarts(
       if (start < now) {
         continue;
       }
-      const overlaps = busy.some(
-        (interval) => interval.startAt < start + duration && start < interval.endAt,
-      );
-      if (!overlaps) {
+      if (!overlapsAny(start, start + duration, busy)) {
         starts.push(start);
       }
     }

@@ -1,6 +1,8 @@
 import type { FastifyReply } from "fastify";
 
-import { formatMoscowIso, freeSlotStarts } from "./slots.js";
+import { formatMoscowIso, freeSlotStarts, overlapsAny } from "./slots.js";
+
+const MS_PER_MINUTE = 60_000;
 
 /**
  * Handlers for the operations of the OpenAPI contract.
@@ -19,16 +21,36 @@ interface ErrorBody {
   message: string;
 }
 
+interface CreateBookingRequest {
+  eventTypeId: string;
+  startAt: string;
+  guestName: string;
+  comment?: string;
+}
+
+/** Booking as it appears in API responses, with ISO times in Europe/Moscow. */
+interface BookingResponse {
+  id: string;
+  eventTypeId: string;
+  startAt: string;
+  endAt: string;
+  guestName: string;
+  comment?: string;
+}
+
 /**
- * Stored booking. The createBooking operation (ticket #6) will fill the
- * store over the API; the slot grid already consults it so that booked
- * intervals never show up as free.
+ * Stored booking: epoch interval plus guest data. The booking id is
+ * system-generated; the createBooking operation fills the store over
+ * the API, and the slot grid consults it so that booked intervals
+ * never show up as free.
  */
 interface StoredBooking {
   id: string;
   eventTypeId: string;
   startAt: number;
   endAt: number;
+  guestName: string;
+  comment?: string;
 }
 
 export class Service {
@@ -61,10 +83,60 @@ export class Service {
       return { message: "Тип события не найден." };
     }
     const now = Date.now();
-    const busy = [...this.bookings.values()].map((booking) => ({
-      startAt: booking.startAt,
-      endAt: booking.endAt,
-    }));
+    const busy = [...this.bookings.values()];
     return freeSlotStarts(now, type.durationMinutes, busy).map(formatMoscowIso);
+  }
+
+  createBooking(
+    req: { body: CreateBookingRequest },
+    reply: FastifyReply,
+  ): BookingResponse | ErrorBody {
+    const type = this.eventTypes.get(req.body.eventTypeId);
+    if (type === undefined) {
+      reply.code(404);
+      return { message: "Тип события не найден." };
+    }
+    const startAt = Date.parse(req.body.startAt);
+    // Grid membership covers every start rule at once: working hours, step
+    // alignment, the end-by-18:00 bound, the 14-day window and "not started
+    // yet". Free starts are computed without busy intervals on purpose: a
+    // taken slot is a 409 conflict, not a malformed start.
+    const gridStarts = freeSlotStarts(Date.now(), type.durationMinutes, []);
+    if (Number.isNaN(startAt) || !gridStarts.includes(startAt)) {
+      reply.code(400);
+      return {
+        message: "Старт вне сетки слотов или окна записи. Выберите другой слот из календаря.",
+      };
+    }
+    const endAt = startAt + type.durationMinutes * MS_PER_MINUTE;
+    // Atomic check-and-set: everything from the overlap check to
+    // bookings.set below is synchronous — no await — so with Node's single
+    // thread two concurrent requests for the same slot can never both pass.
+    if (overlapsAny(startAt, endAt, [...this.bookings.values()])) {
+      reply.code(409);
+      return { message: "Это время уже занято. Выберите другой слот." };
+    }
+    const id = crypto.randomUUID();
+    const comment = req.body.comment === "" ? undefined : req.body.comment;
+    this.bookings.set(id, {
+      id,
+      eventTypeId: type.id,
+      startAt,
+      endAt,
+      guestName: req.body.guestName,
+      comment,
+    });
+    reply.code(201);
+    const booking: BookingResponse = {
+      id,
+      eventTypeId: type.id,
+      startAt: formatMoscowIso(startAt),
+      endAt: formatMoscowIso(endAt),
+      guestName: req.body.guestName,
+    };
+    if (comment !== undefined) {
+      booking.comment = comment;
+    }
+    return booking;
   }
 }

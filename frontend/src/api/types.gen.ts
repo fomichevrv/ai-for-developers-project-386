@@ -4,6 +4,22 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type Booking = {
+    id: string;
+    eventTypeId: string;
+    startAt: string;
+    endAt: string;
+    guestName: string;
+    comment?: string;
+};
+
+export type CreateBookingRequest = {
+    eventTypeId: string;
+    startAt: string;
+    guestName: string;
+    comment?: string;
+};
+
 export type ErrorBody = {
     message: string;
 };
@@ -20,6 +36,39 @@ export type HealthStatus = {
 };
 
 export type SlotStart = string;
+
+export type CreateBookingData = {
+    body: CreateBookingRequest;
+    path?: never;
+    query?: never;
+    url: '/api/bookings';
+};
+
+export type CreateBookingErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: ErrorBody;
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ErrorBody;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ErrorBody;
+};
+
+export type CreateBookingError = CreateBookingErrors[keyof CreateBookingErrors];
+
+export type CreateBookingResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type CreateBookingResponse = CreateBookingResponses[keyof CreateBookingResponses];
 
 export type ListEventTypesData = {
     body?: never;
