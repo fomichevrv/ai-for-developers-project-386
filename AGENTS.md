@@ -10,8 +10,9 @@
 - `mise run dev` — поднять backend и frontend как daemons; управление: `mise daemons ls`, `mise daemons logs <имя>`, `mise daemons stop`
 - `mise run check` — все проверки: линтер, форматирование, типы, тесты, сборка фронтенда. Единая команда для локального прогона и CI
 - `mise run lint` / `mise run fix` — проверить / исправить (hk: oxlint + oxfmt)
-- `mise run typecheck` — проверка типов backend и frontend
+- `mise run typecheck` — проверка типов backend, frontend и e2e
 - `mise run test` — тесты backend и frontend (Vitest)
+- `mise run e2e` — браузерный сквозной сценарий (Playwright: реальный backend и собранный фронтенд); запускается отдельно, не входит в `check` и `test`
 - `mise run openapi` — регенерация `contract/openapi.yaml` из TypeSpec и SDK фронтенда
 
 ## Устройство проекта
