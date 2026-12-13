@@ -1,6 +1,5 @@
 # Календарь звонков
 
-
 [![hexlet-check](https://github.com/fomichevrv/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/fomichevrv/ai-for-developers-project-386/actions)
 
 «Запись на звонок» — упрощённый сервис бронирования времени по мотивам [Cal.com](https://cal.com/): владелец публикует доступное для встреч время, а гость выбирает свободный слот и записывается на звонок.
