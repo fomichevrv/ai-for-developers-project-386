@@ -3,9 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "description": "Календарь звонков — упрощённый сервис записи на звонок по мотивам Cal.com",
+  "scripts": {
+    "typecheck:e2e": "tsc -p e2e"
+  },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
-    "@commitlint/config-conventional": "21.3.0"
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.66.0",
+    "typescript": "~5.9.3"
   },
   "packageManager": "pnpm@12.29.0"
 }
