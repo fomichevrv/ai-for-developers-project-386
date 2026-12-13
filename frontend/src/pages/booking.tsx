@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { createBooking, listEventTypes, listSlots } from "@/api";
 import type { Booking, CreateBookingRequest, EventType } from "@/api";
+import { dateTimeLabel, dayLabel } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,45 +12,6 @@ interface SlotDay {
   day: string;
   label: string;
   slots: string[];
-}
-
-const MONTHS_GENITIVE = [
-  "января",
-  "февраля",
-  "марта",
-  "апреля",
-  "мая",
-  "июня",
-  "июля",
-  "августа",
-  "сентября",
-  "октября",
-  "ноября",
-  "декабря",
-];
-
-const WEEKDAYS = [
-  "воскресенье",
-  "понедельник",
-  "вторник",
-  "среда",
-  "четверг",
-  "пятница",
-  "суббота",
-];
-
-// The label is derived straight from the ISO date of the slot: the day is
-// always the owner's calendar day, never converted to the guest's zone.
-function dayLabel(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, date)).getUTCDay()] ?? "";
-  const monthName = MONTHS_GENITIVE[month - 1] ?? "";
-  return `${date} ${monthName}, ${weekday}`;
-}
-
-// «2026-12-14T10:00:00+03:00» -> «14 декабря, понедельник, 10:00».
-function slotLabel(slot: string): string {
-  return `${dayLabel(slot.slice(0, 10))}, ${slot.slice(11, 16)}`;
 }
 
 function groupSlotsByDay(slots: string[]): SlotDay[] {
@@ -202,7 +164,7 @@ export function BookingPage() {
             Бронирование звонка
           </h2>
           <p className="text-sm text-muted-foreground">
-            {`Выбранный слот: ${slotLabel(selectedSlot)} (московское время).`}
+            {`Выбранный слот: ${dateTimeLabel(selectedSlot)} (московское время).`}
           </p>
           <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
             <div className="grid gap-2">
@@ -239,7 +201,7 @@ export function BookingPage() {
           <h2 className="font-heading text-2xl font-semibold tracking-tight">
             Бронирование подтверждено
           </h2>
-          <p>{`Вы записаны на «${confirmedTypeName}» — ${slotLabel(confirmation.startAt)} (московское время).`}</p>
+          <p>{`Вы записаны на «${confirmedTypeName}» — ${dateTimeLabel(confirmation.startAt)} (московское время).`}</p>
           <div>
             <Button
               type="button"
