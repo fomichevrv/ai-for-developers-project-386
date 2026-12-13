@@ -19,6 +19,8 @@ export type HealthStatus = {
     status: 'ok';
 };
 
+export type SlotStart = string;
+
 export type ListEventTypesData = {
     body?: never;
     path?: never;
@@ -63,6 +65,33 @@ export type CreateEventTypeResponses = {
 };
 
 export type CreateEventTypeResponse = CreateEventTypeResponses[keyof CreateEventTypeResponses];
+
+export type ListSlotsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/event-types/{id}/slots';
+};
+
+export type ListSlotsErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ErrorBody;
+};
+
+export type ListSlotsError = ListSlotsErrors[keyof ListSlotsErrors];
+
+export type ListSlotsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<SlotStart>;
+};
+
+export type ListSlotsResponse = ListSlotsResponses[keyof ListSlotsResponses];
 
 export type HealthData = {
     body?: never;

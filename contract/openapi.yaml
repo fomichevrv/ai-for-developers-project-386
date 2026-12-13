@@ -45,6 +45,30 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/EventType'
+  /api/event-types/{id}/slots:
+    get:
+      operationId: listSlots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/slot-start'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorBody'
   /api/health:
     get:
       operationId: health
@@ -98,3 +122,6 @@ components:
           type: string
           enum:
             - ok
+    slot-start:
+      type: string
+      format: date-time

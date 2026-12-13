@@ -46,6 +46,17 @@ model ConflictError {
   body: ErrorBody;
 }
 
+@error
+model NotFoundError {
+  @statusCode
+  statusCode: 404;
+  @body
+  body: ErrorBody;
+}
+
+@friendlyName("slot-start")
+scalar SlotStart extends utcDateTime;
+
 model EventTypeCreated {
   @statusCode
   statusCode: 201;
@@ -69,4 +80,10 @@ interface Api {
   @route("/event-types")
   @get
   listEventTypes(): EventType[];
+
+  // GET /api/event-types/{id}/slots -> 200 SlotStart[] | 404
+  @operationId("listSlots")
+  @route("/event-types/{id}/slots")
+  @get
+  listSlots(@path id: string): SlotStart[] | NotFoundError;
 }
