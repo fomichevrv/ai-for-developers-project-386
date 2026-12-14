@@ -1,8 +1,12 @@
 name: publish
 
 # The product ships as a Docker image: every push to main publishes the
-# latest tag to GHCR, semver release tags (v1.2.3) add the version tag. The
-# same Dockerfile the ci workflow smoke-tests is the one published here.
+# latest tag and the version from the root package.json to GHCR; semver
+# release tags (v1.2.3) add the version tag as well. The same Dockerfile the
+# ci workflow smoke-tests is the one published here.
+# The version comes from package.json rather than the release tag because
+# release-please pushes tags with GITHUB_TOKEN, and tag pushes made with that
+# token do not trigger workflows.
 # The tag pattern is deliberately strict: metadata-action derives image tags
 # only from semver tags, so any other v-prefixed tag would fail the push.
 on:
@@ -27,6 +31,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Read the app version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Image tags
         id: meta
         uses: docker/metadata-action@v5
@@ -34,6 +41,7 @@ jobs:
           images: ghcr.io/fomichevrv/call-calendar
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ steps.version.outputs.version }},enable={{is_default_branch}}
             type=semver,pattern={{version}}
       - name: Build and push the image
         uses: docker/build-push-action@v6
