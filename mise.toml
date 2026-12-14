@@ -92,3 +92,8 @@ depends = ["lint", "typecheck", "openapi-drift", "test", "build", "e2e"]
 description = "Run browser e2e tests (Playwright: real backend + built frontend); part of `check`, or standalone for the browser loop alone"
 depends = ["build"]
 run = ["pnpm exec playwright install chromium", "pnpm exec playwright test"]
+
+[tasks.smoke]
+description = "Smoke-check a running deployment at <url>: health, frontend and owner/guest API scenario (default http://localhost:3000)"
+usage = 'arg "[url]" help="Base URL of the deployed app" default="http://localhost:3000"'
+run = "node scripts/smoke.mjs $usage_url"
