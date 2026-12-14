@@ -1,14 +1,16 @@
 name: publish
 
 # The product ships as a Docker image: every push to main publishes the
-# latest tag to GHCR, release tags (v*) add the version tag. The same
-# Dockerfile the ci workflow smoke-tests is the one published here.
+# latest tag to GHCR, semver release tags (v1.2.3) add the version tag. The
+# same Dockerfile the ci workflow smoke-tests is the one published here.
+# The tag pattern is deliberately strict: metadata-action derives image tags
+# only from semver tags, so any other v-prefixed tag would fail the push.
 on:
   push:
     branches:
       - main
     tags:
-      - 'v*'
+      - 'v[0-9]*.[0-9]*.[0-9]*'
 
 permissions:
   contents: read
