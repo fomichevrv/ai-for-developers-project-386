@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
 import { createBooking, listEventTypes, listSlots } from "@/api";
@@ -41,6 +41,10 @@ export function BookingPage() {
   const [comment, setComment] = useState("");
   const [bookingError, setBookingError] = useState("");
   const [confirmation, setConfirmation] = useState<Booking | null>(null);
+  const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const confirmationHeadingRef = useRef<HTMLHeadingElement>(null);
+  const slotsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const shouldFocusSlotsRef = useRef(false);
 
   useEffect(() => {
     listEventTypes().then((result) => {
@@ -49,6 +53,43 @@ export function BookingPage() {
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (selectedSlot === null) {
+      return;
+    }
+    const heading = formHeadingRef.current;
+    if (heading === null) {
+      return;
+    }
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  }, [selectedSlot]);
+
+  useEffect(() => {
+    if (confirmation === null) {
+      return;
+    }
+    const heading = confirmationHeadingRef.current;
+    if (heading === null) {
+      return;
+    }
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  }, [confirmation]);
+
+  useEffect(() => {
+    if (!shouldFocusSlotsRef.current || confirmation !== null) {
+      return;
+    }
+    shouldFocusSlotsRef.current = false;
+    const heading = slotsHeadingRef.current;
+    if (heading === null) {
+      return;
+    }
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+  }, [confirmation]);
 
   const selectedType = types.find((type) => type.id === selectedTypeId) ?? null;
   const confirmedTypeName =
@@ -95,6 +136,11 @@ export function BookingPage() {
     setBookingError(result.error?.message ?? "Не удалось создать бронирование.");
   }
 
+  function handleBookAnother() {
+    shouldFocusSlotsRef.current = true;
+    setConfirmation(null);
+  }
+
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-2xl flex-col gap-8 bg-background px-4 py-12">
       <h1 className="font-heading text-4xl font-semibold tracking-tight">Запись на звонок</h1>
@@ -125,91 +171,108 @@ export function BookingPage() {
 
       {selectedType !== null && (
         <section className="flex flex-col gap-4">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">Свободные слоты</h2>
+          <h2
+            ref={slotsHeadingRef}
+            tabIndex={-1}
+            className="scroll-mt-4 font-heading text-2xl font-semibold tracking-tight outline-none"
+          >
+            Свободные слоты
+          </h2>
           <p className="text-sm text-muted-foreground">Время московское (UTC+3), без пересчёта.</p>
           {slots.length === 0 ? (
             <p className="text-muted-foreground">Нет свободных слотов в окне записи.</p>
           ) : (
             <div className="flex flex-col gap-6">
               {groupSlotsByDay(slots).map((group) => (
-                <section key={group.day} className="flex flex-col gap-2">
-                  <h3 className="font-medium">{group.label}</h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {group.slots.map((slot) => (
-                      <li key={slot}>
-                        <Button
-                          type="button"
-                          variant={selectedSlot === slot ? "default" : "outline"}
-                          aria-pressed={selectedSlot === slot}
-                          onClick={() => {
-                            setSelectedSlot(slot);
-                            setBookingError("");
-                          }}
-                        >
-                          {timeLabel(slot)}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+                <Fragment key={group.day}>
+                  <section className="flex flex-col gap-2">
+                    <h3 className="font-medium">{group.label}</h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {group.slots.map((slot) => (
+                        <li key={slot}>
+                          <Button
+                            type="button"
+                            variant={selectedSlot === slot ? "default" : "outline"}
+                            aria-pressed={selectedSlot === slot}
+                            onClick={() => {
+                              setSelectedSlot(slot);
+                              setBookingError("");
+                            }}
+                          >
+                            {timeLabel(slot)}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  {selectedSlot !== null && dayOf(selectedSlot) === group.day && (
+                    <section
+                      aria-labelledby="booking-form-title"
+                      className="flex flex-col gap-4 rounded-lg border p-4"
+                    >
+                      <h2
+                        id="booking-form-title"
+                        ref={formHeadingRef}
+                        tabIndex={-1}
+                        className="scroll-mt-4 font-heading text-2xl font-semibold tracking-tight outline-none"
+                      >
+                        Бронирование звонка
+                      </h2>
+                      <p className="text-sm text-muted-foreground">
+                        {`Выбранный слот: ${dateTimeLabel(selectedSlot)} (московское время).`}
+                      </p>
+                      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+                        <div className="grid gap-2">
+                          <Label htmlFor="guest-name">Имя</Label>
+                          <Input
+                            id="guest-name"
+                            value={guestName}
+                            maxLength={100}
+                            onChange={(event) => setGuestName(event.target.value)}
+                            required
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label htmlFor="guest-comment">Комментарий (необязательно)</Label>
+                          <Input
+                            id="guest-comment"
+                            value={comment}
+                            maxLength={500}
+                            onChange={(event) => setComment(event.target.value)}
+                          />
+                        </div>
+                        {bookingError !== "" && (
+                          <p className="text-sm text-destructive" role="alert">
+                            {bookingError}
+                          </p>
+                        )}
+                        <Button type="submit">Записаться</Button>
+                      </form>
+                    </section>
+                  )}
+                </Fragment>
               ))}
             </div>
           )}
         </section>
       )}
 
-      {selectedSlot !== null && (
-        <section className="flex flex-col gap-4">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">
-            Бронирование звонка
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {`Выбранный слот: ${dateTimeLabel(selectedSlot)} (московское время).`}
-          </p>
-          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-            <div className="grid gap-2">
-              <Label htmlFor="guest-name">Имя</Label>
-              <Input
-                id="guest-name"
-                value={guestName}
-                maxLength={100}
-                onChange={(event) => setGuestName(event.target.value)}
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="guest-comment">Комментарий (необязательно)</Label>
-              <Input
-                id="guest-comment"
-                value={comment}
-                maxLength={500}
-                onChange={(event) => setComment(event.target.value)}
-              />
-            </div>
-            {bookingError !== "" && (
-              <p className="text-sm text-destructive" role="alert">
-                {bookingError}
-              </p>
-            )}
-            <Button type="submit">Записаться</Button>
-          </form>
-        </section>
-      )}
-
       {confirmation !== null && (
-        <section className="flex flex-col gap-3 rounded-lg border p-4">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">
+        <section
+          aria-labelledby="booking-confirmation-title"
+          className="flex flex-col gap-3 rounded-lg border p-4"
+        >
+          <h2
+            id="booking-confirmation-title"
+            ref={confirmationHeadingRef}
+            tabIndex={-1}
+            className="scroll-mt-4 font-heading text-2xl font-semibold tracking-tight outline-none"
+          >
             Бронирование подтверждено
           </h2>
           <p>{`Вы записаны на «${confirmedTypeName}» — ${dateTimeLabel(confirmation.startAt)} (московское время).`}</p>
           <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setConfirmation(null);
-              }}
-            >
+            <Button type="button" variant="outline" onClick={handleBookAnother}>
               Записаться ещё раз
             </Button>
           </div>

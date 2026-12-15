@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { timeLabel } from "../frontend/src/lib/datetime";
+import { dayLabel, dayOf, timeLabel } from "../frontend/src/lib/datetime";
 
 const eventType = {
   id: "intro-call",
@@ -97,4 +97,44 @@ test("guest books a call, sees the conflict, owner sees the booking", async ({
   await expect(bookingRow).toContainText(eventType.name);
   await expect(bookingRow).toContainText(slotTime);
   await expect(bookingRow).toContainText(guestComment);
+});
+
+test.describe("форма записи на мобильном", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("после выбора слота форма оказывается рядом с выбранным временем", async ({
+    page,
+    request,
+  }) => {
+    const mobileType = {
+      id: `mobile-${Date.now().toString(36)}`,
+      name: "Мобильный звонок",
+      description: "Тип для проверки формы на телефоне",
+      durationMinutes: 30,
+    };
+    const created = await request.post("/api/event-types", { data: mobileType });
+    expect(created.status()).toBe(201);
+
+    const slotsResponse = await request.get(`/api/event-types/${mobileType.id}/slots`);
+    expect(slotsResponse.status()).toBe(200);
+    const slots = (await slotsResponse.json()) as string[];
+    const lastSlot = slots.at(-1);
+    if (lastSlot === undefined) {
+      throw new Error("no slots in the booking window");
+    }
+
+    await page.goto("/booking");
+    await page.getByRole("button", { name: new RegExp(mobileType.name) }).click();
+    await expect(page.getByRole("heading", { name: "Свободные слоты" })).toBeVisible();
+
+    // The last day of the window: the form used to sit after all 14 days,
+    // so this is the worst case for finding it by scrolling on a phone.
+    const dayHeading = page.getByRole("heading", { level: 3, name: dayLabel(dayOf(lastSlot)) });
+    const daySection = dayHeading.locator("xpath=..");
+    await daySection.getByRole("button", { name: timeLabel(lastSlot), exact: true }).click();
+
+    const formHeading = page.getByRole("heading", { name: "Бронирование звонка" });
+    await expect(formHeading).toBeFocused();
+    await expect(formHeading).toBeInViewport();
+  });
 });

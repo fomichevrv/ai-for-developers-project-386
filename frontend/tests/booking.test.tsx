@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createBooking, listEventTypes, listSlots } from "@/api";
@@ -124,6 +124,36 @@ describe("страница записи", () => {
     expect(screen.getByLabelText(/^имя$/i)).toBeTruthy();
     expect(screen.getByLabelText(/комментарий/i)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Записаться" })).toBeTruthy();
+
+    const formHeading = screen.getByRole("heading", { name: "Бронирование звонка" });
+    await waitFor(() => expect(document.activeElement).toBe(formHeading));
+
+    const monday = await daySection("14 декабря, понедельник");
+    expect(monday.nextElementSibling?.contains(formHeading)).toBe(true);
+  });
+
+  it("переносит форму к новому выбранному дню и снова переводит на неё фокус", async () => {
+    vi.mocked(listEventTypes).mockResolvedValue({ data: [introCall], error: undefined });
+    vi.mocked(listSlots).mockResolvedValue({
+      data: [slotTen, "2026-12-15T09:00:00+03:00"],
+      error: undefined,
+    });
+    renderAppAt("/booking");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Знакомство/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "10:00" }));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { name: "Бронирование звонка" }),
+      ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "09:00" }));
+
+    const tuesday = await daySection("15 декабря, вторник");
+    const movedHeading = screen.getByRole("heading", { name: "Бронирование звонка" });
+    await waitFor(() => expect(document.activeElement).toBe(movedHeading));
+    expect(tuesday.nextElementSibling?.contains(movedHeading)).toBe(true);
   });
 
   it("подтверждает бронирование и убирает забронированный слот из календаря", async () => {
@@ -141,17 +171,25 @@ describe("страница записи", () => {
     expect(vi.mocked(createBooking)).toHaveBeenCalledWith({
       body: { eventTypeId: "intro-call", startAt: slotTen, guestName: "Роман" },
     });
-    expect(await screen.findByRole("heading", { name: "Бронирование подтверждено" })).toBeTruthy();
+    const confirmationHeading = await screen.findByRole("heading", {
+      name: "Бронирование подтверждено",
+    });
+    expect(confirmationHeading).toBeTruthy();
     expect(
       screen.getByText(
         "Вы записаны на «Знакомство» — 14 декабря, понедельник, 10:00 (московское время).",
       ),
     ).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(confirmationHeading));
 
     // Забронированный слот исчез из календаря после рефетча.
     expect(vi.mocked(listSlots)).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
     expect(screen.getByRole("button", { name: "10:30" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Записаться ещё раз" }));
+    const slotsHeading = screen.getByRole("heading", { name: "Свободные слоты" });
+    await waitFor(() => expect(document.activeElement).toBe(slotsHeading));
   });
 
   it("показывает сообщение конфликта, когда время уже занято", async () => {
