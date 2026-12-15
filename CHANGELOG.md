@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.1](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.4.0...v0.4.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* publish only semver version tags ([#26](https://github.com/fomichevrv/ai-for-developers-project-386/issues/26)) ([34d1ed6](https://github.com/fomichevrv/ai-for-developers-project-386/commit/34d1ed6ee316c188621fa9500ee325fcf53b3d27))
+* publish only semver version tags ([#26](https://github.com/fomichevrv/ai-for-developers-project-386/issues/26)) ([8bb46ff](https://github.com/fomichevrv/ai-for-developers-project-386/commit/8bb46ff863a41a0e0e13b584fa687eaafec3a642))
+* publish the package version tag on main pushes ([#26](https://github.com/fomichevrv/ai-for-developers-project-386/issues/26)) ([ee631e0](https://github.com/fomichevrv/ai-for-developers-project-386/commit/ee631e0d07cf497ab0e1328f0947ef17026b6826))
+* publish the package version tag on main pushes ([#26](https://github.com/fomichevrv/ai-for-developers-project-386/issues/26)) ([24f7fc4](https://github.com/fomichevrv/ai-for-developers-project-386/commit/24f7fc45674d2ec231aa69c4b692e4c1bbb68a79))
+
 ## [0.4.0](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.3.0...v0.4.0) (2026-12-13)
 
 
