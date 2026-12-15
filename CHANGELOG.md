@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.4.1...v0.4.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep the booking form next to the selected slot ([#32](https://github.com/fomichevrv/ai-for-developers-project-386/issues/32)) ([6007069](https://github.com/fomichevrv/ai-for-developers-project-386/commit/600706960ddc00a3b064188dbc5aae15f1f9f968))
+* show the booking form next to the selected day ([#32](https://github.com/fomichevrv/ai-for-developers-project-386/issues/32)) ([c9922f4](https://github.com/fomichevrv/ai-for-developers-project-386/commit/c9922f43e185cad9370a10f1f0370881098b8c41))
+
 ## [0.4.1](https://github.com/fomichevrv/ai-for-developers-project-386/compare/v0.4.0...v0.4.1) (2026-12-14)
 
 
