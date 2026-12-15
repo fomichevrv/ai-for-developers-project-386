@@ -54,14 +54,16 @@ try {
     check(false, "GET /assets/*.js", "bundle reference not found in index.html");
   }
 
-  const bookingRoute = await request("GET", "/booking");
-  check(
-    bookingRoute.status === 200 &&
-      typeof bookingRoute.data === "string" &&
-      bookingRoute.data.includes("<title>Календарь звонков</title>"),
-    "GET /booking (SPA fallback)",
-    `${bookingRoute.status}`,
-  );
+  for (const route of ["/booking", "/admin/types", "/admin/meetings"]) {
+    const spaRoute = await request("GET", route);
+    check(
+      spaRoute.status === 200 &&
+        typeof spaRoute.data === "string" &&
+        spaRoute.data.includes("<title>Календарь звонков</title>"),
+      `GET ${route} (SPA fallback)`,
+      `${spaRoute.status}`,
+    );
+  }
 
   const eventTypeId = `smoke-${Date.now().toString(36)}`;
   const created = await request("POST", "/api/event-types", {
